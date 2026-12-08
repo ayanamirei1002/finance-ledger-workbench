@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智算财务台账 · Liquid Glass 工作台</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 流体玻璃环境光背景层 -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 左侧深绿流体玻璃导航栏（保留参考工作台三段式分层） -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">¥</div>
+        <div class="brand-info">
+          <div class="brand-name">智算财务台账</div>
+          <div class="brand-sub" id="ledgerBookLabel">个人/工作室主账套</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" data-module="home">
+          <span class="nav-icon" data-icon="home"></span>
+          <span class="nav-label">工作台首页</span>
+        </button>
+
+        <div class="nav-section-title">① 五大自动化模块</div>
+        <button class="nav-item" data-module="reconcile">
+          <span class="nav-icon" data-icon="reconcile"></span>
+          <span class="nav-label">① 对账</span>
+          <span class="nav-badge" id="badge-reconcile" hidden></span>
+        </button>
+        <button class="nav-item" data-module="closing">
+          <span class="nav-icon" data-icon="closing"></span>
+          <span class="nav-label">② 结账测算</span>
+        </button>
+        <button class="nav-item" data-module="invoice">
+          <span class="nav-icon" data-icon="invoice"></span>
+          <span class="nav-label">③ 发票验重</span>
+          <span class="nav-badge warn" id="badge-invoice" hidden></span>
+        </button>
+        <button class="nav-item" data-module="aging">
+          <span class="nav-icon" data-icon="aging"></span>
+          <span class="nav-label">④ 账龄差异</span>
+          <span class="nav-badge warn" id="badge-aging" hidden></span>
+        </button>
+        <button class="nav-item" data-module="policy">
+          <span class="nav-icon" data-icon="policy"></span>
+          <span class="nav-label">⑤ 政策预警</span>
+          <span class="nav-badge danger" id="badge-policy" hidden></span>
+        </button>
+
+        <div class="nav-section-title">② 数据安全与维护</div>
+        <button class="nav-item" data-module="masking">
+          <span class="nav-icon" data-icon="masking"></span>
+          <span class="nav-label">数据脱敏</span>
+        </button>
+        <button class="nav-item" data-module="permissions">
+          <span class="nav-icon" data-icon="permissions"></span>
+          <span class="nav-label">权限管控</span>
+        </button>
+        <button class="nav-item" data-module="maintenance">
+          <span class="nav-icon" data-icon="maintenance"></span>
+          <span class="nav-label">数据维护</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-quick-record" id="btnQuickRecord" title="快捷键：N">
+          <span>＋ 快速记一笔</span>
+          <kbd class="kbd-hint">N</kbd>
+        </button>
+        <div class="sidebar-status" title="开启本地服务时自动同步写入 data/ledger.json">
+          <span class="status-dot" id="storageStatusDot"></span>
+          <span id="storageStatusText">检查本地存储...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" title="菜单">☰</button>
+          <div class="module-heading">
+            <span class="module-heading-icon" id="topbarModuleIcon"></span>
+            <h1 id="topbarModuleTitle">工作台首页</h1>
+          </div>
+          <div class="module-stepper">
+            <button class="stepper-btn" id="btnPrevModule" title="上一模块">&lsaquo;</button>
+            <button class="stepper-btn" id="btnNextModule" title="下一模块">&rsaquo;</button>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="period-selector">
+            <label for="globalPeriodSelect">账期</label>
+            <select id="globalPeriodSelect"></select>
+          </div>
+          <button class="status-pill" id="topbarMaskPill" title="点击跳转数据脱敏">
+            <span id="topbarMaskText">脱敏：关闭</span>
+          </button>
+          <button class="status-pill role-pill" id="topbarRolePill" title="当前权限角色">
+            <span id="topbarRoleText">角色：管理员</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="mainContent">
+        <!-- 模块内容由 JS 动态渲染 -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Liquid Glass 通用模态框 -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle">操作</h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- 锁屏 / PIN 校验遮罩 -->
+  <div class="lock-overlay" id="lockOverlay" hidden>
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h2>台账已锁定</h2>
+      <p>请输入权限解锁 PIN 码（默认演示 PIN：<code>1234</code>）</p>
+      <input type="password" id="lockPinInput" maxlength="8" placeholder="输入 PIN 码" />
+      <div class="lock-error" id="lockError"></div>
+      <button class="btn-primary full-width" id="btnUnlock">解锁工作台</button>
+    </div>
+  </div>
+
+  <!-- 隐藏文件选择器 -->
+  <input type="file" id="hiddenFileInput" accept=".csv,.tsv,.xlsx,.xls,.json" hidden />
+
+  <!-- Toast 通知容器 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/excel.js"></script>
+  <script src="js/modules/home.js"></script>
+  <script src="js/modules/reconcile.js"></script>
+  <script src="js/modules/closing.js"></script>
+  <script src="js/modules/invoice.js"></script>
+  <script src="js/modules/aging.js"></script>
+  <script src="js/modules/policy.js"></script>
+  <script src="js/modules/security.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

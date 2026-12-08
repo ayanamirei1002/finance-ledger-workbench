@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 账套数据（属于个人隐私，不入库）
+data/ledger.json
+data/ledger.json.tmp
+data/*.tmp
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
